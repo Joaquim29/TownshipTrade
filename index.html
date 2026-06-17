@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="TownshipTrade - South Africa's C2C marketplace for township traders and buyers.">
+    <title>TownshipTrade - Buy &amp; Sell in Your Township</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid px-3">
+        <a class="navbar-brand" href="index.html">
+            <i class="fas fa-store-alt me-1"></i>TownshipTrade
+        </a>
+
+        <form class="search-bar d-flex mx-auto" id="searchForm">
+            <input type="text" id="searchInput" placeholder="Search listings..."
+                class="form-control" autocomplete="off">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+
+        <div class="d-flex align-items-center gap-2 ms-2">
+            <a href="index.html" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-compass me-1"></i>Browse
+            </a>
+            <a href="sell.html" class="btn btn-sm btn-success">
+                <i class="fas fa-plus me-1"></i>Sell
+            </a>
+
+            <div class="position-relative">
+                <a href="cart.html" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartCount">0</span>
+                </a>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                        data-bs-toggle="dropdown" id="userMenuBtn">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" id="userDropdown">
+                    <li><a class="dropdown-item" href="login.html">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login</a></li>
+                    <li><a class="dropdown-item" href="register.html">
+                        <i class="fas fa-user-plus me-2"></i>Register</a></li>
+                    <li id="adminMenuItem" style="display:none;">
+                            <a class="dropdown-item text-warning fw-semibold"
+                            href="admin.html"
+                            id="adminPanelBtn">
+                                <i class="fas fa-shield-alt me-2 text-warning"></i>Admin Panel</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<section class="hero-banner">
+    <h1><i class="fas fa-handshake me-2"></i>Your Township Marketplace</h1>
+    <p>Buy and sell safely in your community — from Cape Town to all Township</p>
+    <a href="sell.html" class="btn-start-selling mt-3 d-inline-block">
+        <i class="fas fa-plus-circle me-2"></i>Start Selling
+    </a>
+</section>
+
+<div class="category-filter">
+    <button class="category-btn active" data-cat="">All</button>
+    <button class="category-btn" data-cat="clothing">
+        <i class="fas fa-tshirt me-1"></i>Clothing
+    </button>
+    <button class="category-btn" data-cat="electronics">
+        <i class="fas fa-mobile-alt me-1"></i>Electronics
+    </button>
+    <button class="category-btn" data-cat="groceries">
+        <i class="fas fa-utensils me-1"></i>Groceries
+    </button>
+    <button class="category-btn" data-cat="furniture">
+        <i class="fas fa-couch me-1"></i>Furniture
+    </button>
+    <button class="category-btn" data-cat="services">
+        <i class="fas fa-briefcase me-1"></i>Services
+    </button>
+</div>
+
+<main class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center px-3 pt-3">
+        <h5 class="fw-bold mb-0" id="sectionTitle">
+            <i class="fas fa-star me-2 text-warning"></i>Featured Listings
+        </h5>
+        <span class="text-muted small" id="resultCount">Showing all items</span>
+    </div>
+
+    <div id="loadingSpinner" class="text-center py-5" style="display:none!important;">
+        <div class="spinner-border text-success" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mt-2">Finding listings near you...</p>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+    </div>
+
+    <div id="noResults" class="text-center py-5" style="display:none;">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No listings found</h5>
+        <p class="text-muted">Try a different category or search term.</p>
+        <a href="sell.html" class="btn btn-success">
+            <i class="fas fa-plus me-2"></i>Be the first to list!
+        </a>
+    </div>
+
+    <section class="how-it-works">
+        <h2><strong>How TownshipTrade Works</strong></h2>
+        <div class="steps-grid">
+            <div class="step-item">
+                <div class="step-icon blue">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h5>1. Register</h5>
+                <p>Create your free account. Buyers and sellers welcome.
+                ID verification keeps the community safe.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-icon orange">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <h5>2. List or Browse</h5>
+                <p>Sellers upload photos and set prices. Buyers search
+                by category or location.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-icon green">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h5>3. Trade Safely</h5>
+                <p>Payment is held in escrow until delivery is confirmed.
+                Rate your experience afterwards.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <div class="row text-start mb-3">
+            <div class="col-md-3 mb-3">
+                <h6 class="text-white fw-bold">
+                    <i class="fas fa-store-alt me-1 text-warning"></i>TownshipTrade.com.za
+                </h6>
+                <p class="small">South Africa's C2C marketplace for the informal economy.</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <h6 class="text-white">Quick Links</h6>
+                <ul class="list-unstyled small">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="sell.html">Sell</a></li>
+                    <li><a href="register.html">Register</a></li>
+                    <li><a href="login.html">Login</a></li>
+                    <li><a href="cart.html">Cart</a></li>
+                    <li><a href="admin.html">Admin Panel</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3 mb-3">
+                <h6 class="text-white">Categories</h6>
+                <ul class="list-unstyled small">
+                    <li><a href="#" onclick="filterCategory('clothing')">Clothing</a></li>
+                    <li><a href="#" onclick="filterCategory('electronics')">Electronics</a></li>
+                    <li><a href="#" onclick="filterCategory('groceries')">Groceries</a></li>
+                    <li><a href="#" onclick="filterCategory('furniture')">Furniture</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3 mb-3">
+                <h6 class="text-white">Contact</h6>
+                <ul class="list-unstyled small">
+                    <li><i class="fas fa-envelope me-1"></i>
+                        <a href="mailto:support@townshiptrade.com.za">support@townshiptrade.com.za</a></li>
+                    <li><i class="fas fa-phone me-1"></i>+27 11 000 0000</li>
+                    <li><i class="fab fa-whatsapp me-1"></i>+27 22 000 0000</li>
+                </ul>
+            </div>
+        </div>
+        <hr style="border-color:#444;">
+        <p class="small mb-0">
+            &copy; 2026 TownshipTrade &mdash; Empowering South Africa's Informal Economy.
+            <span class="float-end">
+                <a href="#" class="me-2">Privacy Policy</a>
+                <a href="#">Terms of Use</a>
+            </span>
+        </p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

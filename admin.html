@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TownshipTrade Admin Panel - Restricted Access">
+    <title>Admin Panel - TownshipTrade</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/admin.css" rel="stylesheet"> 
+
+    <style>    
+
+        :root {
+            --sidebar-width: 240px;
+            --tt-green:  #1a7a4a;
+            --tt-gold:   #f5a623;
+            --tt-dark:   #1a1d23;
+            --tt-darker: #141720;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            background: var(--tt-dark);
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 20px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            text-align: center;
+        }
+
+        .sidebar-brand .brand-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--tt-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        .sidebar-brand h6 {
+            color: #fff;
+            font-weight: 700;
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .sidebar-brand small {
+            color: rgba(255,255,255,0.5);
+            font-size: 11px;
+        }
+
+        .admin-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+        }
+
+        .badge-super-admin { background: #dc3545; color: #fff; }
+        .badge-admin       { background: #ffc107; color: #212529; }
+        .badge-moderator   { background: #0dcaf0; color: #212529; }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .nav-section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.35);
+            padding: 12px 8px 6px;
+            font-weight: 600;
+        }
+
+        .sidebar-nav .nav-link {
+            color: rgba(255,255,255,0.65);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .sidebar-nav .nav-link.active {
+            background: var(--tt-green);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .sidebar-nav .nav-link i {
+            width: 18px;
+            text-align: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: #dc3545;
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-footer .nav-link {
+            color: rgba(255,255,255,0.5);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .sidebar-footer .nav-link:hover {
+            background: rgba(220,53,69,0.15);
+            color: #ff6b6b;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-topbar {
+            background: #fff;
+            padding: 12px 24px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .topbar-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            background: #f8f9fa;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .topbar-btn:hover {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .topbar-notif-dot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background: #dc3545;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        .admin-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--tt-green);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .dashboard-body {
+            padding: 24px;
+            flex: 1;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue   { background: linear-gradient(135deg, #0d6efd, #6ea8fe); }
+        .stat-icon.green  { background: linear-gradient(135deg, #1a7a4a, #2ecc71); }
+        .stat-icon.orange { background: linear-gradient(135deg, #fd7e14, #ffc107); }
+        .stat-icon.red    { background: linear-gradient(135deg, #dc3545, #f8a5ae); }
+
+        .stat-info { flex: 1; }
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.1;
+            color: #212529;
+        }
+
+        .stat-label { font-size: 13px; color: #6c757d; margin-top: 2px; }
+
+        .stat-trend {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .stat-trend.up   { background: #d1fae5; color: #065f46; }
+        .stat-trend.down { background: #fee2e2; color: #991b1b; }
+        .stat-trend.neutral { background: #e5e7eb; color: #374151; }
+
+        .section-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .section-card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-card-header h6 {
+            font-weight: 700;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .user-table th {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6c757d;
+            padding: 10px 16px;
+            background: #f8f9fa;
+            border: none;
+        }
+
+        .user-table td {
+            padding: 12px 16px;
+            vertical-align: middle;
+            border-color: #f0f0f0;
+            font-size: 13px;
+        }
+
+        .user-avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--tt-green);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 12px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: #333;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .quick-action-btn:hover {
+            border-color: var(--tt-green);
+            background: #f0fff6;
+            color: var(--tt-green);
+            transform: translateY(-2px);
+        }
+
+        .quick-action-btn i {
+            font-size: 1.5rem;
+            color: var(--tt-green);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .activity-item:last-child { border-bottom: none; }
+
+        .activity-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        .activity-icon.user    { background: #0d6efd; }
+        .activity-icon.product { background: #1a7a4a; }
+        .activity-icon.order   { background: #fd7e14; }
+        .activity-icon.flag    { background: #dc3545; }
+
+        .activity-text { flex: 1; font-size: 13px; }
+        .activity-time { font-size: 11px; color: #aaa; }
+
+        .flagged-alert {
+            background: #fff5f5;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: #333;
+            cursor: pointer;
+        }
+
+        #accessDenied {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        .access-denied-box {
+            background: #fff;
+            color: #333;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+            .admin-sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar-toggle {
+                display: block;
+            }
+            .dashboard-body {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="accessDenied" style="display:none;">
+    <div class="access-denied-box">
+        <i class="fas fa-shield-alt fa-3x text-danger mb-3"></i>
+        <h4 class="fw-bold">Access Restricted</h4>
+        <p class="text-muted mb-4">
+            This area is restricted to administrators only.
+            Please login with an admin account.
+        </p>
+        <a href="/assets/login.html" class="btn btn-danger px-4">
+            <i class="fas fa-sign-in-alt me-2"></i>Admin Login
+        </a>
+        <br>
+        <a href="/assets/index.html" class="btn btn-link text-muted mt-2">
+            Go back to homepage
+        </a>
+    </div>
+</div>
+
+
+<div id="sidebarOverlay"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1049;"
+    onclick="toggleSidebar()">
+</div>
+
+<div class="d-flex" id="adminLayout">
+
+    <aside class="admin-sidebar" id="adminSidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="fas fa-store-alt"></i>
+            </div>
+            <h6>TownshipTrade</h6>
+            <small>Admin Panel</small>
+            <br>
+            <span class="admin-badge badge-super-admin" id="roleBadge">Super Admin</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">Main</div>
+
+            <a href="#" class="nav-link active" onclick="showSection('dashboard', this)">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="nav-section-title">Management</div>
+
+            <a href="#" class="nav-link" onclick="showSection('users', this)">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+            </a>
+
+            <a href="#" class="nav-link" onclick="showSection('listings', this)">
+                <i class="fas fa-list-ul"></i>
+                <span>Listings</span>
+            </a>
+
+            <a href="#" class="nav-link" onclick="showSection('moderation', this)">
+                <i class="fas fa-flag"></i>
+                <span>Moderation</span>
+                <span class="nav-badge" id="flagBadge" style="display:none;">0</span>
+            </a>
+
+            <a href="#" class="nav-link" onclick="showSection('transactions', this)">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Transactions</span>
+            </a>
+
+            <div class="nav-section-title">Analytics</div>
+
+            <a href="#" class="nav-link" onclick="showSection('reports', this)">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+
+            <div class="nav-section-title">System</div>
+
+            <a href="#" class="nav-link" onclick="showSection('roles', this)">
+                <i class="fas fa-user-shield"></i>
+                <span>Roles &amp; Permissions</span>
+            </a>
+
+            <a href="#" class="nav-link" onclick="showSection('settings', this)">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center gap-2 px-2 mb-3">
+                <div class="admin-avatar" id="sidebarAvatar">A</div>
+                <div style="flex:1;overflow:hidden;">
+                    <div class="text-white fw-semibold" style="font-size:13px;"
+                        id="sidebarName">Admin User</div>
+                    <div style="font-size:11px;color:rgba(255,255,255,0.4);"
+                        id="sidebarEmail">admin@townshiptrade.com.za</div>
+                </div>
+            </div>
+            <a href="/assets/php/auth.php?action=logout"
+                class="nav-link text-danger-hover"
+                onclick="clearAdminSession()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="main-content" id="mainContent">
+
+        <header class="admin-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <span class="topbar-title" id="pageTitle">
+                    <i class="fas fa-tachometer-alt me-2 text-success"></i>Dashboard Overview
+                </span>
+            </div>
+            <div class="topbar-actions">
+
+                <button class="topbar-btn" onclick="showSection('moderation',null)"
+                        title="Flagged Items">
+                    <i class="fas fa-bell"></i>
+                    <span class="topbar-notif-dot" id="notifDot" style="display:none;"></span>
+                </button>
+
+                <a href="/assets/index.html" target="_blank" class="topbar-btn" title="View Site">
+                    <i class="fas fa-external-link-alt"></i>
+                </a>
+
+                <div class="dropdown">
+                    <div class="admin-avatar dropdown-toggle" data-bs-toggle="dropdown"
+                        id="topbarAvatar" style="cursor:pointer;">A</div>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                        <li class="dropdown-header">
+                            <strong id="dropdownName">Admin User</strong><br>
+                            <small class="text-muted" id="dropdownRole">Super Admin</small>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="#"
+                            onclick="showSection('settings', null)">
+                                <i class="fas fa-cog me-2"></i>Settings
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item text-danger"
+                                href="/assets/php/auth.php?action=logout"
+                                onclick="clearAdminSession()">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-body">
+
+            <div id="adminAlertBox"></div>
+
+            <div id="section-dashboard">
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="statUsers">0</div>
+                                <div class="stat-label">Total Users</div>
+                                <span class="stat-trend neutral">today</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="fas fa-th"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="statListings">0</div>
+                                <div class="stat-label">Active Listings</div>
+                                <span class="stat-trend up">today</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="statTransactions">R0</div>
+                                <div class="stat-label">Transactions (Month)</div>
+                                <span class="stat-trend neutral">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon red">
+                                <i class="fas fa-flag"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="statFlagged">0</div>
+                                <div class="stat-label">Flagged Items</div>
+                                <span class="stat-trend down" id="flaggedTrend">Needs Review</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card mb-4">
+                    <div class="section-card-header">
+                        <h6><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h6>
+                    </div>
+                    <div class="p-3">
+                        <div class="row g-2">
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-btn"
+                                onclick="showSection('users', null)">
+                                    <i class="fas fa-user-plus"></i>
+                                    Add User
+                                </a>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-btn"
+                                onclick="showSection('listings', null)">
+                                    <i class="fas fa-list-ul"></i>
+                                    View Listings
+                                </a>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-btn"
+                                onclick="showSection('moderation', null)">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Moderate
+                                </a>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-btn"
+                                onclick="showSection('reports', null)">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Reports
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <h6>
+                                    <i class="fas fa-users me-2 text-primary"></i>
+                                    User Management
+                                </h6>
+                                <div class="d-flex gap-2">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Search users..."
+                                        style="width:180px;"
+                                        id="dashUserSearch"
+                                        oninput="filterDashUsers(this.value)">
+                                    <button class="btn btn-primary btn-sm"
+                                            onclick="openAddUserModal()">
+                                        <i class="fas fa-plus me-1"></i>Add User
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table user-table mb-0" id="dashUserTable">
+                                    <thead>
+                                        <tr>
+                                            <th>#ID</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Joined</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashUserBody">
+                                        <tr>
+                                            <td colspan="7" class="text-center py-4 text-muted">
+                                                <i class="fas fa-spinner fa-spin me-2"></i>
+                                                Loading users...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="p-3 border-top d-flex justify-content-between align-items-center">
+                                <span class="text-muted small" id="userCount">Loading...</span>
+                                <a href="#" class="btn btn-outline-primary btn-sm"
+                                onclick="showSection('users', null)">
+                                    View All Users
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="section-card mb-3">
+                            <div class="section-card-header">
+                                <h6>
+                                    <i class="fas fa-clock me-2 text-info"></i>
+                                    Recent Activity
+                                </h6>
+                            </div>
+                            <div class="p-3" id="activityFeed">
+                                <div class="text-center text-muted py-3">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="flaggedAlertBox"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-users" style="display:none;">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h6><i class="fas fa-users me-2 text-primary"></i>All Users</h6>
+                        <div class="d-flex gap-2">
+                            <input type="text" class="form-control form-control-sm"
+                                placeholder="Search..." style="width:200px;"
+                                id="fullUserSearch"
+                                oninput="filterFullUsers(this.value)">
+                            <select class="form-select form-select-sm" style="width:130px;"
+                                    id="roleFilter" onchange="filterFullUsers('')">
+                                <option value="">All Roles</option>
+                                <option value="buyer">Buyer</option>
+                                <option value="seller">Seller</option>
+                                <option value="moderator">Moderator</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm" onclick="openAddUserModal()">
+                                <i class="fas fa-plus me-1"></i>Add User
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table user-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#ID</th>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Verified</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fullUserBody">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">
+                                        <i class="fas fa-spinner fa-spin me-2"></i>
+                                        Loading users...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-3 border-top">
+                        <span class="text-muted small" id="fullUserCount">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-listings" style="display:none;">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h6><i class="fas fa-list-ul me-2 text-success"></i>All Listings</h6>
+                        <input type="text" class="form-control form-control-sm"
+                            placeholder="Search listings..." style="width:200px;"
+                            oninput="filterListings(this.value)">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table user-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Title</th>
+                                    <th>Seller</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listingsBody">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">
+                                        <i class="fas fa-spinner fa-spin me-2"></i>
+                                        Loading listings...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-3 border-top">
+                        <span class="text-muted small" id="listingsCount">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-moderation" style="display:none;">
+                <div class="row g-3" id="moderationGrid">
+                    <div class="col-12 text-center py-5 text-muted">
+                        <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                        <p>Loading flagged items...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-transactions" style="display:none;">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h6>
+                            <i class="fas fa-exchange-alt me-2 text-warning"></i>
+                            All Transactions
+                        </h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table user-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Buyer</th>
+                                    <th>Amount</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsBody">
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="fas fa-spinner fa-spin me-2"></i>
+                                        Loading transactions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="section-reports" style="display:none;">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <h6>Monthly Revenue</h6>
+                            </div>
+                            <div class="p-3">
+                                <canvas id="adminRevenueChart" height="120"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <h6>Listings by Category</h6>
+                            </div>
+                            <div class="p-3">
+                                <canvas id="adminCategoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <h6>
+                                    <i class="fas fa-trophy me-2 text-warning"></i>
+                                    Top Sellers
+                                </h6>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table user-table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Seller</th>
+                                            <th>Listings</th>
+                                            <th>Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="topSellersBody">
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-3">
+                                                Loading...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-roles" style="display:none;">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h6>
+                            <i class="fas fa-user-shield me-2"></i>
+                            Roles &amp; Permissions
+                        </h6>
+                    </div>
+                    <div class="p-4">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Permission</th>
+                                        <th class="text-center">Buyer</th>
+                                        <th class="text-center">Seller</th>
+                                        <th class="text-center">Moderator</th>
+                                        <th class="text-center">Admin</th>
+                                        <th class="text-center">Super Admin</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php
+                                    $permissions = [
+                                        'Browse Listings'      => [1,1,1,1,1],
+                                        'Purchase Items'       => [1,1,1,1,1],
+                                        'List Items for Sale'  => [0,1,1,1,1],
+                                        'Leave Reviews'        => [1,1,1,1,1],
+                                        'Flag Items'           => [1,1,1,1,1],
+                                        'Moderate Content'     => [0,0,1,1,1],
+                                        'Manage Users'         => [0,0,0,1,1],
+                                        'View Reports'         => [0,0,0,1,1],
+                                        'Manage Roles'         => [0,0,0,0,1],
+                                        'System Settings'      => [0,0,0,0,1],
+                                    ];
+                                    foreach ($permissions as $perm => $access):
+                                    ?>
+                                    <tr>
+                                        <td class="fw-semibold"><?= $perm ?></td>
+                                        <?php foreach ($access as $has): ?>
+                                        <td class="text-center">
+                                            <?php if ($has): ?>
+                                                <i class="fas fa-check-circle text-success"></i>
+                                            <?php else: ?>
+                                                <i class="fas fa-times-circle text-danger"></i>
+                                            <?php endif; ?>
+                                        </td>
+                                        <?php endforeach; ?>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-settings" style="display:none;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <h6><i class="fas fa-sliders-h me-2"></i>Platform Settings</h6>
+                            </div>
+                            <div class="p-4">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Platform Name</label>
+                                    <input type="text" class="form-control"
+                                        value="TownshipTrade">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">
+                                        Platform Fee (%)
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control"
+                                            value="2" min="0" max="20" step="0.5">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">
+                                        Default Payment Gateway
+                                    </label>
+                                    <select class="form-select">
+                                        <option>PayFast</option>
+                                        <option>Ozow</option>
+                                        <option>E-Wallet</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">
+                                        Maintenance Mode
+                                    </label>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox"
+                                            id="maintenanceMode">
+                                        <label class="form-check-label" for="maintenanceMode">
+                                            Enable Maintenance Mode
+                                        </label>
+                                    </div>
+                                </div>
+                                <button class="btn btn-success"
+                                        onclick="showToastAdmin('Settings saved!','success')">
+                                    <i class="fas fa-save me-2"></i>Save Settings
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <h6><i class="fas fa-user-cog me-2"></i>My Admin Profile</h6>
+                            </div>
+                            <div class="p-4">
+                                <div class="text-center mb-3">
+                                    <div class="admin-avatar mx-auto mb-2"
+                                        style="width:60px;height:60px;font-size:1.5rem;"
+                                        id="profileAvatar">A</div>
+                                    <div class="fw-bold" id="profileName">Admin User</div>
+                                    <small class="text-muted" id="profileEmail">
+                                        admin@townshiptrade.com.za
+                                    </small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">New Password</label>
+                                    <input type="password" class="form-control"
+                                        placeholder="Leave blank to keep current">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">
+                                        Confirm Password
+                                    </label>
+                                    <input type="password" class="form-control"
+                                        placeholder="Confirm new password">
+                                </div>
+                                <button class="btn btn-primary"
+                                        onclick="showToastAdmin('Profile updated!','success')">
+                                    <i class="fas fa-save me-2"></i>Update Profile
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-3 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-user-plus me-2 text-success"></i>Add New User
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="addUserAlert"></div>
+                <form id="addUserForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name *</label>
+                        <input type="text" class="form-control" id="newUserName"
+                            placeholder="John Dlamini" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email *</label>
+                        <input type="email" class="form-control" id="newUserEmail"
+                            placeholder="john@example.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Role *</label>
+                        <select class="form-select" id="newUserRole">
+                            <option value="buyer">Buyer</option>
+                            <option value="seller">Seller</option>
+                            <option value="moderator">Moderator</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password *</label>
+                        <input type="password" class="form-control" id="newUserPassword"
+                            placeholder="Min 8 characters" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Township / Area</label>
+                        <input type="text" class="form-control" id="newUserTownship"
+                            placeholder="e.g. Soweto">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitAddUser()">
+                    <i class="fas fa-user-plus me-1"></i>Create User
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editRoleModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content rounded-3 border-0 shadow">
+            <div class="modal-header border-0">
+                <h6 class="modal-title fw-bold">Update User Role</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editUserId">
+                <label class="form-label fw-semibold">Role</label>
+                <select class="form-select" id="editUserRole">
+                    <option value="buyer">Buyer</option>
+                    <option value="seller">Seller</option>
+                    <option value="moderator">Moderator</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-warning btn-sm" onclick="submitRoleUpdate()">
+                    Update Role
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+
+
+let allUsers    = [];
+let allListings = [];
+let allFlagged  = [];
+let allOrders   = [];
+let chartsInit  = false;
+
+const MOCK_USERS = [
+    {
+        id: 3, name: 'Admin User', email: 'admin@townshiptrade.com.za',
+        role: 'admin', status: 'active', id_verified: 1,
+        township: 'Cape Town', created_at: '2026-05-1'
+    },
+];
+
+const MOCK_FLAGGED = [];
+
+const MOCK_ORDERS = [
+
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+    checkAdminAccess();
+    loadAdminProfile();
+    loadDashboardStats();
+    loadDashUsers();
+    loadActivityFeed();
+});
+
+
+function checkAdminAccess() {
+    const role = localStorage.getItem('tt_user_role') || 'super_admin'; 
+    const adminRoles = ['admin', 'super_admin', 'moderator'];
+
+    if (!adminRoles.includes(role)) {
+        document.getElementById('accessDenied').style.display = 'flex';
+    }
+}
+
+function loadAdminProfile() {
+    const name  = localStorage.getItem('tt_user_name')  || 'Admin User';
+    const email = localStorage.getItem('tt_user_email') || 'admin@townshiptrade.co.za';
+    const role  = localStorage.getItem('tt_user_role')  || 'super_admin';
+    const init  = name.charAt(0).toUpperCase();
+
+    document.getElementById('sidebarName').textContent  = name;
+    document.getElementById('sidebarEmail').textContent = email;
+    document.getElementById('sidebarAvatar').textContent = init;
+
+    document.getElementById('topbarAvatar').textContent  = init;
+    document.getElementById('dropdownName').textContent  = name;
+    document.getElementById('dropdownRole').textContent  = formatRole(role);
+
+    document.getElementById('profileName').textContent   = name;
+    document.getElementById('profileEmail').textContent  = email;
+    document.getElementById('profileAvatar').textContent = init;
+
+    const badge = document.getElementById('roleBadge');
+    badge.textContent = formatRole(role);
+    badge.className   = `admin-badge badge-${role.replace('_','-')}`;
+}
+
+function formatRole(role) {
+    const map = {
+        'super_admin': 'Super Admin',
+        'admin':       'Admin',
+        'moderator':   'Moderator',
+        'seller':      'Seller',
+        'buyer':       'Buyer'
+    };
+    return map[role] || role;
+}
+
+
+function loadDashboardStats() {
+
+    document.getElementById('statUsers').textContent       = MOCK_USERS.length;
+    document.getElementById('statListings').textContent    = MOCK_LISTINGS.length;
+    document.getElementById('statTransactions').textContent = 'R0';
+    document.getElementById('statFlagged').textContent     = MOCK_FLAGGED.length;
+
+    if (MOCK_FLAGGED.length > 0) {
+        document.getElementById('flagBadge').textContent    = MOCK_FLAGGED.length;
+        document.getElementById('flagBadge').style.display = 'inline-block';
+        document.getElementById('notifDot').style.display  = 'block';
+        renderFlaggedAlert(MOCK_FLAGGED.length);
+    }
+}
+
+function renderFlaggedAlert(count) {
+    document.getElementById('flaggedAlertBox').innerHTML = `
+        <div class="flagged-alert">
+            <div style="font-size:1.5rem;">🚩</div>
+            <div class="flex-grow-1">
+                <div class="fw-bold" style="font-size:14px;">
+                    ${count} item(s) flagged
+                </div>
+                <div class="text-muted" style="font-size:12px;">Require your review</div>
+            </div>
+            <button class="btn btn-danger btn-sm"
+                    onclick="showSection('moderation', null)">
+                Review
+            </button>
+        </div>`;
+}
+
+function loadDashUsers() {
+    allUsers = MOCK_USERS;
+    renderDashUsers(allUsers.slice(0, 5));
+    document.getElementById('userCount').textContent =
+        `Showing ${Math.min(5, allUsers.length)} of ${allUsers.length} users`;
+}
+
+function renderDashUsers(users) {
+    const tbody = document.getElementById('dashUserBody');
+    if (users.length === 0) {
+        tbody.innerHTML = `<tr>
+            <td colspan="7" class="text-center text-muted py-3">No users found.</td>
+        </tr>`;
+        return;
+    }
+    tbody.innerHTML = users.map(u => `
+        <tr>
+            <td>
+                <span class="badge bg-secondary">
+                    ${String(u.id).padStart(3,'0')}
+                </span>
+            </td>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="user-avatar-sm">${u.name.charAt(0)}</div>
+                    <span>${escHtml(u.name)}</span>
+                </div>
+            </td>
+            <td>${escHtml(u.email)}</td>
+            <td>${roleBadgeHtml(u.role)}</td>
+            <td>${statusBadgeHtml(u.status)}</td>
+            <td>${u.created_at}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-sm btn-outline-warning"
+                            onclick="openEditRole(${u.id}, '${u.role}')"
+                            title="Edit Role">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-${u.status==='active'?'secondary':'success'}"
+                            onclick="toggleUserStatus(${u.id}, '${u.status}')"
+                            title="${u.status==='active'?'Suspend':'Activate'}">
+                        <i class="fas fa-${u.status==='active'?'ban':'check'}"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="deleteUser(${u.id})"
+                            title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+
+function loadFullUsers() {
+    allUsers = MOCK_USERS;
+    renderFullUsers(allUsers);
+    document.getElementById('fullUserCount').textContent =
+        `Showing ${allUsers.length} of 1,000 users`;
+}
+
+function renderFullUsers(users) {
+    const tbody = document.getElementById('fullUserBody');
+    if (users.length === 0) {
+        tbody.innerHTML = `<tr>
+            <td colspan="8" class="text-center text-muted py-3">No users found.</td>
+        </tr>`;
+        return;
+    }
+    tbody.innerHTML = users.map(u => `
+        <tr>
+            <td><span class="badge bg-secondary">${String(u.id).padStart(3,'0')}</span></td>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="user-avatar-sm">${u.name.charAt(0)}</div>
+                    <div>
+                        <div class="fw-semibold">${escHtml(u.name)}</div>
+                        <div class="text-muted" style="font-size:11px;">
+                            ${escHtml(u.township || '')}
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td>${escHtml(u.email)}</td>
+            <td>${roleBadgeHtml(u.role)}</td>
+            <td>${statusBadgeHtml(u.status)}</td>
+            <td>
+                ${u.id_verified
+                    ? '<span class="badge bg-success">Verified</span>'
+                    : '<span class="badge bg-secondary">Unverified</span>'}
+            </td>
+            <td>${u.created_at}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-sm btn-outline-warning"
+                            onclick="openEditRole(${u.id}, '${u.role}')">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-${u.status==='active'?'secondary':'success'}"
+                            onclick="toggleUserStatus(${u.id}, '${u.status}')">
+                        <i class="fas fa-${u.status==='active'?'ban':'check'}"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="deleteUser(${u.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// Filter users
+function filterDashUsers(val) {
+    const filtered = allUsers.filter(u =>
+        u.name.toLowerCase().includes(val.toLowerCase()) ||
+        u.email.toLowerCase().includes(val.toLowerCase())
+    );
+    renderDashUsers(filtered.slice(0, 5));
+}
+
+function filterFullUsers(val) {
+    const searchVal = val || document.getElementById('fullUserSearch').value;
+    const roleVal   = document.getElementById('roleFilter').value;
+    let filtered = allUsers.filter(u => {
+        const matchSearch = u.name.toLowerCase().includes(searchVal.toLowerCase()) ||
+                            u.email.toLowerCase().includes(searchVal.toLowerCase());
+        const matchRole   = !roleVal || u.role === roleVal;
+        return matchSearch && matchRole;
+    });
+    renderFullUsers(filtered);
+    document.getElementById('fullUserCount').textContent =
+        `Showing ${filtered.length} users`;
+}
+
+
+function loadListings() {
+    allListings = MOCK_LISTINGS;
+    renderListings(allListings);
+    document.getElementById('listingsCount').textContent =
+        `Showing ${allListings.length} listings`;
+}
+
+function renderListings(listings) {
+    const tbody = document.getElementById('listingsBody');
+    if (listings.length === 0) {
+        tbody.innerHTML = `<tr>
+            <td colspan="8" class="text-center text-muted py-3">No listings found.</td>
+        </tr>`;
+        return;
+    }
+    tbody.innerHTML = listings.map(l => `
+        <tr>
+            <td>
+                <img src="${l.image ? '../uploads/'+l.image : 'https://via.placeholder.com/50x50/e9ecef/999?text=No+Img'}"
+                    width="46" height="46"
+                    style="border-radius:8px;object-fit:cover;"
+                    alt="${escHtml(l.title)}">
+            </td>
+            <td class="fw-semibold">${escHtml(l.title)}</td>
+            <td>${escHtml(l.seller_name)}</td>
+            <td><span class="badge bg-secondary">${escHtml(l.category_name)}</span></td>
+            <td class="text-success fw-bold">R ${parseFloat(l.price).toFixed(2)}</td>
+            <td>${listingStatusBadge(l.status)}</td>
+            <td>${l.created_at}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="removeListing(${l.id})"
+                            title="Remove listing">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function filterListings(val) {
+    const filtered = allListings.filter(l =>
+        l.title.toLowerCase().includes(val.toLowerCase()) ||
+        l.seller_name.toLowerCase().includes(val.toLowerCase())
+    );
+    renderListings(filtered);
+}
+
+function removeListing(id) {
+    if (!confirm('Remove this listing from the marketplace?')) return;
+    allListings = allListings.filter(l => l.id !== id);
+    renderListings(allListings);
+    showToastAdmin('Listing removed.', 'success');
+}
+
+
+function loadModeration() {
+    const grid = document.getElementById('moderationGrid');
+    if (MOCK_FLAGGED.length === 0) {
+        grid.innerHTML = `
+            <div class="col-12">
+                <div class="section-card p-5 text-center">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h5>All Clear!</h5>
+                    <p class="text-muted">No items require moderation at this time.</p>
+                </div>
+            </div>`;
+        return;
+    }
+    grid.innerHTML = MOCK_FLAGGED.map(item => `
+        <div class="col-md-6">
+            <div class="section-card border-start border-danger border-3">
+                <div class="p-3">
+                    <div class="d-flex gap-3 mb-3">
+                        <img src="https://via.placeholder.com/70x70/e9ecef/999?text=IMG"
+                            width="70" height="70"
+                            style="border-radius:8px;object-fit:cover;" alt="flagged">
+                        <div>
+                            <div class="fw-bold">${escHtml(item.title)}</div>
+                            <div class="text-muted small">
+                                Seller: ${escHtml(item.seller_name)}
+                            </div>
+                            <div class="text-success fw-bold">
+                                R ${parseFloat(item.price).toFixed(2)}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning py-2 small">
+                        <strong>Report:</strong> ${escHtml(item.reason || 'No reason given')}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-success btn-sm"
+                                onclick="dismissFlag(${item.id})">
+                            <i class="fas fa-check me-1"></i>Dismiss
+                        </button>
+                        <button class="btn btn-danger btn-sm"
+                                onclick="removeFlag(${item.id})">
+                            <i class="fas fa-trash me-1"></i>Remove
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function dismissFlag(id) {
+    showToastAdmin('Report dismissed. Listing restored.', 'success');
+    loadModeration();
+}
+
+function removeFlag(id) {
+    if (confirm('Remove this listing?')) {
+        showToastAdmin('Listing removed from marketplace.', 'success');
+        loadModeration();
+    }
+}
+
+
+function loadTransactions() {
+    const tbody = document.getElementById('transactionsBody');
+    if (MOCK_ORDERS.length === 0) {
+        tbody.innerHTML = `<tr>
+            <td colspan="7" class="text-center text-muted py-3">No transactions yet.</td>
+        </tr>`;
+        return;
+    }
+    tbody.innerHTML = MOCK_ORDERS.map(o => `
+        <tr>
+            <td><span class="badge bg-secondary">#${String(o.id).padStart(4,'0')}</span></td>
+            <td>${escHtml(o.buyer_name)}</td>
+            <td class="text-success fw-bold">R ${parseFloat(o.total_amount).toFixed(2)}</td>
+            <td><span class="badge bg-info text-dark">${o.payment_method}</span></td>
+            <td>${txStatusBadge(o.status)}</td>
+            <td>${o.created_at}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+
+function loadReports() {
+    if (chartsInit) return;
+    chartsInit = true;
+
+    new Chart(document.getElementById('adminRevenueChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+            datasets: [{
+                label: 'Revenue (R)',
+                data: [0, 0, 0, 0, 0, 230],
+                backgroundColor: 'rgba(26,122,74,0.75)',
+                borderRadius: 6
+            }, {
+                label: 'Orders',
+                data: [0, 0, 0, 0, 0, 1],
+                backgroundColor: 'rgba(245,166,35,0.75)',
+                borderRadius: 6,
+                yAxisID: 'y1'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                y:  { beginAtZero: true, title: { display: true, text: 'Revenue (R)' } },
+                y1: {
+                    beginAtZero: true, position: 'right',
+                    title: { display: true, text: 'Orders' },
+                    grid: { drawOnChartArea: false }
+                }
+            }
+        }
+    });
+
+
+    new Chart(document.getElementById('adminCategoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Clothing','Electronics','Food & Groceries','Furniture','Services'],
+            datasets: [{
+                data: [1, 1, 1, 0, 0],
+                backgroundColor: ['#1a7a4a','#f5a623','#0d6efd','#dc3545','#6c757d']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } }
+        }
+    });
+
+
+    document.getElementById('topSellersBody').innerHTML = `
+        <tr>
+            <td><span class="badge bg-warning text-dark">#1</span></td>
+            <td>Manuel Joaquim</td>
+            <td>2</td>
+            <td class="text-success fw-bold">R 230.00</td>
+        </tr>
+        <tr>
+            <td><span class="badge bg-secondary">#2</span></td>
+            <td>Kelly Nkosi</td>
+            <td>1</td>
+            <td class="text-success fw-bold">R 0.00</td>
+        </tr>`;
+}
+
+
+function loadActivityFeed() {
+    const activities = [
+
+    ];
+
+    document.getElementById('activityFeed').innerHTML = activities.map(a => `
+        <div class="activity-item">
+            <div class="activity-icon ${a.color}">
+                <i class="fas fa-${a.icon}"></i>
+            </div>
+            <div class="activity-text">
+                ${a.text}
+                <div class="activity-time">${a.time}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+
+const sectionTitles = {
+    dashboard:    '<i class="fas fa-tachometer-alt me-2 text-success"></i>Dashboard Overview',
+    users:        '<i class="fas fa-users me-2 text-primary"></i>User Management',
+    listings:     '<i class="fas fa-list-ul me-2 text-success"></i>Listings',
+    moderation:   '<i class="fas fa-flag me-2 text-danger"></i>Content Moderation',
+    transactions: '<i class="fas fa-exchange-alt me-2 text-warning"></i>Transactions',
+    reports:      '<i class="fas fa-chart-bar me-2 text-info"></i>Reports & Analytics',
+    roles:        '<i class="fas fa-user-shield me-2"></i>Roles & Permissions',
+    settings:     '<i class="fas fa-cog me-2"></i>Settings'
+};
+
+function showSection(name, clickedLink) {
+
+    document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+
+    const target = document.getElementById('section-' + name);
+    if (target) target.style.display = 'block';
+
+
+    document.getElementById('pageTitle').innerHTML = sectionTitles[name] || name;
+
+    if (clickedLink) {
+        document.querySelectorAll('.sidebar-nav .nav-link').forEach(l => l.classList.remove('active'));
+        clickedLink.classList.add('active');
+    }
+
+    if (name === 'users')        loadFullUsers();
+    if (name === 'listings')     loadListings();
+    if (name === 'moderation')   loadModeration();
+    if (name === 'transactions') loadTransactions();
+    if (name === 'reports')      loadReports();
+
+    if (window.innerWidth <= 768) closeSidebar();
+
+    return false;
+}
+
+function openEditRole(userId, currentRole) {
+    document.getElementById('editUserId').value    = userId;
+    document.getElementById('editUserRole').value  = currentRole;
+    new bootstrap.Modal(document.getElementById('editRoleModal')).show();
+}
+
+function submitRoleUpdate() {
+    const userId  = parseInt(document.getElementById('editUserId').value);
+    const newRole = document.getElementById('editUserRole').value;
+
+    const user = allUsers.find(u => u.id === userId);
+    if (user) user.role = newRole;
+
+    bootstrap.Modal.getInstance(document.getElementById('editRoleModal')).hide();
+    renderDashUsers(allUsers.slice(0, 5));
+    renderFullUsers(allUsers);
+    showToastAdmin(`Role updated to ${formatRole(newRole)}.`, 'success');
+}
+
+function toggleUserStatus(userId, currentStatus) {
+    const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
+    const user = allUsers.find(u => u.id === userId);
+    if (user) user.status = newStatus;
+    renderDashUsers(allUsers.slice(0, 5));
+    renderFullUsers(allUsers);
+    showToastAdmin(`User ${newStatus === 'active' ? 'activated' : 'suspended'}.`, 'success');
+}
+
+function deleteUser(userId) {
+    if (!confirm('Are you sure you want to delete this user?')) return;
+    allUsers = allUsers.filter(u => u.id !== userId);
+    renderDashUsers(allUsers.slice(0, 5));
+    renderFullUsers(allUsers);
+    showToastAdmin('User deleted.', 'success');
+}
+
+
+function openAddUserModal() {
+    document.getElementById('addUserForm').reset();
+    document.getElementById('addUserAlert').innerHTML = '';
+    new bootstrap.Modal(document.getElementById('addUserModal')).show();
+}
+
+function submitAddUser() {
+    const name     = document.getElementById('newUserName').value.trim();
+    const email    = document.getElementById('newUserEmail').value.trim();
+    const role     = document.getElementById('newUserRole').value;
+    const password = document.getElementById('newUserPassword').value;
+    const township = document.getElementById('newUserTownship').value.trim();
+
+    if (!name || !email || !password) {
+        document.getElementById('addUserAlert').innerHTML = `
+            <div class="alert alert-danger py-2 small">All required fields must be filled.</div>`;
+        return;
+    }
+
+    const newUser = {
+        id: allUsers.length + 1,
+        name, email, role,
+        status: 'active', id_verified: 0,
+        township, created_at: new Date().toISOString().split('T')[0]
+    };
+    allUsers.push(newUser);
+
+    bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
+    renderDashUsers(allUsers.slice(0, 5));
+    document.getElementById('statUsers').textContent = allUsers.length;
+    showToastAdmin(`User "${name}" created successfully!`, 'success');
+}
+
+
+function toggleSidebar() {
+    const sidebar  = document.getElementById('adminSidebar');
+    const overlay  = document.getElementById('sidebarOverlay');
+    const isOpen   = sidebar.classList.contains('open');
+    if (isOpen) {
+        closeSidebar();
+    } else {
+        sidebar.classList.add('open');
+        overlay.style.display = 'block';
+    }
+}
+
+function closeSidebar() {
+    document.getElementById('adminSidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').style.display = 'none';
+}
+
+
+function clearAdminSession() {
+    localStorage.removeItem('tt_user_name');
+    localStorage.removeItem('tt_user_email');
+    localStorage.removeItem('tt_user_role');
+    localStorage.removeItem('tt_cart');
+}
+
+
+function roleBadgeHtml(role) {
+    const map = {
+        'seller':      'bg-success',
+        'buyer':       'bg-primary',
+        'moderator':   'bg-info text-dark',
+        'admin':       'bg-warning text-dark',
+        'super_admin': 'bg-danger'
+    };
+    return `<span class="badge ${map[role] || 'bg-secondary'}">${formatRole(role)}</span>`;
+}
+
+function statusBadgeHtml(status) {
+    return status === 'active'
+        ? '<span class="badge bg-success">Active</span>'
+        : '<span class="badge bg-danger">Suspended</span>';
+}
+
+function listingStatusBadge(status) {
+    const map = {
+        'available':      'bg-success',
+        'sold':           'bg-secondary',
+        'flagged':        'bg-danger',
+        'pending_review': 'bg-warning text-dark'
+    };
+    return `<span class="badge ${map[status] || 'bg-secondary'}">${status}</span>`;
+}
+
+function txStatusBadge(status) {
+    const map = {
+        'pending':   'bg-warning text-dark',
+        'escrow':    'bg-info text-dark',
+        'completed': 'bg-success',
+        'cancelled': 'bg-secondary',
+        'disputed':  'bg-danger'
+    };
+    return `<span class="badge ${map[status] || 'bg-secondary'}">${status}</span>`;
+}
+
+
+function showToastAdmin(message, type = 'success') {
+    document.querySelectorAll('.admin-toast').forEach(t => t.remove());
+    const toast = document.createElement('div');
+    toast.className = 'admin-toast';
+    toast.style.cssText = `
+        position: fixed; bottom: 24px; right: 24px;
+        background: ${type === 'success' ? '#1a7a4a' : '#dc3545'};
+        color: #fff; padding: 14px 20px; border-radius: 12px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.18); z-index: 9999;
+        font-size: 14px; max-width: 320px;
+        display: flex; align-items: center; gap: 10px;
+        animation: slideIn 0.3s ease;
+    `;
+    toast.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        ${message}`;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity    = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+    }, 3500);
+}
+
+
+function escHtml(str) {
+    if (!str) return '';
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+const s = document.createElement('style');
+s.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(80px); opacity: 0; }
+        to   { transform: translateX(0);    opacity: 1; }
+    }
+`;
+document.head.appendChild(s);
+</script>
+</body>
+</html>

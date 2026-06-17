@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell - TownshipTrade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <style>
+        .image-upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .image-upload-area:hover,
+        .image-upload-area.dragover {
+            border-color: #1a7a4a;
+            background: #f0fff6;
+        }
+        .image-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .image-preview img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #eee;
+        }
+        .char-count { font-size: 12px; color: #888; text-align: right; }
+        .price-preview {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a7a4a;
+            min-height: 2rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar">
+    <div class="container-fluid px-3">
+        <a class="navbar-brand" href="index.html">
+            <i class="fas fa-store-alt me-1"></i>TownshipTrade
+        </a>
+        <a href="index.html" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Browse
+        </a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-1">
+                        <i class="fas fa-tag me-2 text-success"></i>Create a Listing
+                    </h4>
+                    <p class="text-muted small mb-4">
+                        List your item in under 2 minutes and reach buyers near you.
+                    </p>
+
+                    <div id="alertBox"></div>
+
+                    <form id="sellForm" enctype="multipart/form-data" novalidate>
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Listing Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="itemTitle"
+                                placeholder="e.g. Second-hand Leather Jacket (Size M)"
+                                maxlength="100" required>
+                            <div class="char-count">
+                                <span id="titleCount">0</span>/100
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Category <span class="text-danger">*</span>
+                            </label>
+                            <select name="category_id" id="category" class="form-control" required>
+                                <option value="">Choose a category...</option>
+                                <option value="1">Clothing</option>
+                                <option value="2">Electronics</option>
+                                <option value="3">Groceries</option>
+                                <option value="4">Furniture</option>
+                                <option value="5">Services</option>
+                            </select>
+                        </div>
+
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Price (ZAR) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">R</span>
+                                <input type="number" class="form-control" id="itemPrice"
+                                    placeholder="0.00" min="1" step="0.01" required>
+                            </div>
+                            <div class="price-preview mt-1" id="pricePreview"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control" id="itemDescription" rows="4"
+                                    placeholder="Describe your item — condition, size, colour, etc."
+                                    maxlength="500"></textarea>
+                            <div class="char-count">
+                                <span id="descCount">0</span>/500
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Pickup Location <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-map-marker-alt text-muted"></i>
+                                </span>
+                                <input type="text" class="form-control" id="itemLocation"
+                                    placeholder="e.g. Cape Town, Langa" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Photos (max 5)</label>
+                            <div class="image-upload-area" id="uploadArea"
+                                onclick="document.getElementById('itemImage').click()">
+                                <i class="fas fa-camera fa-2x text-muted mb-2"></i>
+                                <p class="mb-1 fw-semibold">Click to upload photos</p>
+                                <p class="text-muted small">or drag and drop here</p>
+                                <p class="text-muted small">JPG, PNG, WebP — max 5MB each</p>
+                            </div>
+                            <input type="file" id="itemImage" name="image"
+                                accept="image/*" style="display:none;" multiple>
+                            <div class="image-preview" id="imagePreview"></div>
+                        </div>
+
+                        <div class="card bg-light border-0 mb-4 p-3" id="listingPreview"
+                            style="display:none;">
+                            <h6 class="fw-bold mb-2">
+                                <i class="fas fa-eye me-2"></i>Listing Preview
+                            </h6>
+                            <div class="d-flex gap-3">
+                                <img id="previewImg" src="" width="80" height="80"
+                                    style="border-radius:8px;object-fit:cover;"
+                                    alt="Preview">
+                                <div>
+                                    <div class="fw-semibold" id="previewTitle">—</div>
+                                    <div class="text-success fw-bold" id="previewPrice">—</div>
+                                    <div class="text-muted small" id="previewLocation">—</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary-tt" id="submitBtn">
+                            <i class="fas fa-check-circle me-2"></i>Publish Listing
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="JS/main.js"></script>
+<script>
+
+document.getElementById('itemTitle').addEventListener('input', function () {
+    document.getElementById('titleCount').textContent = this.value.length;
+    document.getElementById('previewTitle').textContent = this.value || '—';
+    updatePreview();
+});
+
+document.getElementById('itemDescription').addEventListener('input', function () {
+    document.getElementById('descCount').textContent = this.value.length;
+});
+
+document.getElementById('itemPrice').addEventListener('input', function () {
+    const val = parseFloat(this.value);
+    document.getElementById('pricePreview').textContent = val > 0 ? `R ${val.toFixed(2)}` : '';
+    document.getElementById('previewPrice').textContent = val > 0 ? `R ${val.toFixed(2)}` : '—';
+    updatePreview();
+});
+
+document.getElementById('itemLocation').addEventListener('input', function () {
+    document.getElementById('previewLocation').textContent = this.value || '—';
+    updatePreview();
+});
+
+function updatePreview() {
+    const title    = document.getElementById('itemTitle').value;
+    const price    = document.getElementById('itemPrice').value;
+    const location = document.getElementById('itemLocation').value;
+    if (title || price || location) {
+        document.getElementById('listingPreview').style.display = 'block';
+    }
+}
+
+const uploadArea = document.getElementById('uploadArea');
+const fileInput  = document.getElementById('itemImage');
+const preview    = document.getElementById('imagePreview');
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+});
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+});
+
+fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+function handleFiles(files) {
+    preview.innerHTML = '';
+    const maxFiles = 5;
+    const arr = Array.from(files).slice(0, maxFiles);
+
+    arr.forEach((file, idx) => {
+        if (!file.type.startsWith('image/')) return;
+        if (file.size > 5 * 1024 * 1024) {
+            showAlert(`${file.name} exceeds 5MB limit.`, 'error'); return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = document.createElement('img');
+            img.src   = e.target.result;
+            img.title = file.name;
+            if (idx === 0) {
+                document.getElementById('previewImg').src = e.target.result;
+                updatePreview();
+            }
+            preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+document.getElementById('sellForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const title      = document.getElementById('itemTitle').value.trim();
+    const category   = document.getElementById('itemCategory').value;
+    const price      = parseFloat(document.getElementById('itemPrice').value);
+    const location   = document.getElementById('itemLocation').value.trim();
+    const desc       = document.getElementById('itemDescription').value.trim();
+
+    if (!title)           { showAlert('Listing title is required.', 'error');    return; }
+    if (!category)        { showAlert('Please select a category.', 'error');     return; }
+    if (!price || price <= 0) { showAlert('Please enter a valid price.', 'error'); return; }
+    if (!location)        { showAlert('Please enter a pickup location.', 'error'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Publishing...';
+
+    const formData = new FormData();
+    formData.append('action',      'create_product');
+    formData.append('title',       title);
+    formData.append('category_id', category);
+    formData.append('price',       price);
+    formData.append('location',    location);
+    formData.append('description', desc);
+
+    const files = document.getElementById('itemImage').files;
+    if (files.length > 0) formData.append('image', files[0]);
+
+    try {
+        const res  = await fetch('php/products.php', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+            showAlert('Listing published successfully! Redirecting...', 'success');
+            setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+        } else if (data.message && data.message.includes('not logged')) {
+            showAlert('Please login to post a listing.', 'error');
+            setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Publish Listing';
+        } else {
+            showAlert(data.message || 'Failed to create listing.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Publish Listing';
+        }
+    } catch {
+        showAlert('Connection error. Please try again.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Publish Listing';
+    }
+});
+
+function showAlert(msg, type) {
+    document.getElementById('alertBox').innerHTML =
+        `<div class="alert-tt alert-${type}">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+            ${msg}
+        </div>`;
+}
+</script>
+</body>
+</html>
